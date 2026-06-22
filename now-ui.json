@@ -1,0 +1,726 @@
+{
+  "components": {
+    "x-1295779-line-chart-uic": {
+      "innerComponents": [],
+      "uiBuilder": {
+        "associatedTypes": [
+          "global.core",
+          "global.landing-page"
+        ],
+        "label": "D3 Line Chart",
+        "tileIcon": "./tile-icon/generic-tile-icon.svg",
+        "description": "A configurable, multi-series line chart rendered with D3.js. Smooth/step curves, point markers, area fill, continuous numeric/time or category X-axis. Restyle it entirely from the property panel and hook into click/hover events.",
+        "category": "primitives"
+      },
+      "properties": [
+        {
+          "name": "series",
+          "label": "Data · Series data",
+          "description": "Array of series, each: { name, color, data: [ { label, value, x? } ] }. Categories (x-axis) come from the union of the series' labels. The optional per-point 'x' (number or ISO date) is only used when X-axis type is Linear or Time. Bind to a data resource or leave empty to show built-in sample data.",
+          "fieldType": "json"
+        },
+        {
+          "name": "seriesLayout",
+          "label": "Data · Series layout",
+          "description": "How multiple series are combined. Overlaid = independent lines on a shared axis. Stacked = each series stacked on top of the previous (best with Area fill on).",
+          "fieldType": "choice",
+          "defaultValue": "overlaid",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Overlaid (independent lines)", "value": "overlaid" },
+              { "label": "Stacked", "value": "stacked" }
+            ]
+          }
+        },
+        {
+          "name": "stackOffset",
+          "label": "Data · Stack offset",
+          "description": "Only applies when Series layout is Stacked. None = raw totals; 100% = every x normalized to full height (y-axis shows %); Diverging = negatives drop below the zero line, positives rise above.",
+          "fieldType": "choice",
+          "defaultValue": "none",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "None", "value": "none" },
+              { "label": "100% (expand)", "value": "expand" },
+              { "label": "Diverging (+/-)", "value": "diverging" }
+            ]
+          }
+        },
+        {
+          "name": "xAxisType",
+          "label": "Data · X-axis type",
+          "description": "Category = evenly-spaced labels (like the column chart; uses each point's 'label'). Linear = numeric X from each point's 'x'. Time = date/time X from each point's 'x' (number = epoch ms, or an ISO date string). Linear/Time give true proportional spacing for irregular data.",
+          "fieldType": "choice",
+          "defaultValue": "category",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Category (labels)", "value": "category" },
+              { "label": "Linear (numeric)", "value": "linear" },
+              { "label": "Time (date)", "value": "time" }
+            ]
+          }
+        },
+        {
+          "name": "chartTitle",
+          "label": "Header & border · Title",
+          "description": "Title rendered above the chart. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": "Tickets by Month"
+        },
+        {
+          "name": "titleFontSize",
+          "label": "Header & border · Title font size",
+          "description": "Font size of the chart title, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 18
+        },
+        {
+          "name": "titleColor",
+          "label": "Header & border · Title color",
+          "description": "Text color of the chart title.",
+          "fieldType": "string",
+          "defaultValue": "#374151"
+        },
+        {
+          "name": "componentWidth",
+          "label": "Header & border · Width",
+          "description": "Outer width of the whole widget. CSS length, e.g. \"50%\", \"640px\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "50%"
+        },
+        {
+          "name": "componentPadding",
+          "label": "Header & border · Padding",
+          "description": "Padding around the whole widget. CSS length, e.g. \"12px\", \"1rem\". A bare number is treated as pixels.",
+          "fieldType": "string",
+          "defaultValue": "12px"
+        },
+        {
+          "name": "backgroundColor",
+          "label": "Header & border · Background color",
+          "description": "Chart background. CSS color or \"transparent\".",
+          "fieldType": "string",
+          "defaultValue": "transparent"
+        },
+        {
+          "name": "borderColor",
+          "label": "Header & border · Border color",
+          "description": "Border color of the widget. Leave blank for no border.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "borderWidth",
+          "label": "Header & border · Border width",
+          "description": "Border thickness in pixels. 0 = no border.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "borderRadius",
+          "label": "Header & border · Border radius",
+          "description": "Rounded corners of the widget, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "chartHeight",
+          "label": "Display · Chart height (px)",
+          "description": "Height of the chart in pixels.",
+          "fieldType": "number",
+          "defaultValue": 360
+        },
+        {
+          "name": "curveType",
+          "label": "Display · Curve type",
+          "description": "How points are connected: straight segments, a smooth spline, a monotone curve (no overshoot), or stepped lines.",
+          "fieldType": "choice",
+          "defaultValue": "linear",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear (straight)", "value": "linear" },
+              { "label": "Smooth (Catmull-Rom)", "value": "smooth" },
+              { "label": "Monotone (no overshoot)", "value": "monotone" },
+              { "label": "Basis (spline)", "value": "basis" },
+              { "label": "Step (center)", "value": "step" },
+              { "label": "Step before", "value": "stepBefore" },
+              { "label": "Step after", "value": "stepAfter" }
+            ]
+          }
+        },
+        {
+          "name": "lineWidth",
+          "label": "Display · Line width (px)",
+          "description": "Stroke width of each line, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 2.5
+        },
+        {
+          "name": "lineStyle",
+          "label": "Display · Line style",
+          "description": "Stroke dash pattern for the lines.",
+          "fieldType": "choice",
+          "defaultValue": "solid",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Solid", "value": "solid" },
+              { "label": "Dashed", "value": "dashed" },
+              { "label": "Dotted", "value": "dotted" },
+              { "label": "Dash-dot", "value": "dashdot" }
+            ]
+          }
+        },
+        {
+          "name": "lineOpacity",
+          "label": "Display · Line opacity",
+          "description": "Opacity of the lines from 0 (transparent) to 1 (solid).",
+          "fieldType": "number",
+          "defaultValue": 1
+        },
+        {
+          "name": "connectNulls",
+          "label": "Display · Connect gaps",
+          "description": "When a point is missing/null, On bridges straight across the gap; Off breaks the line, leaving a visible gap.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "dropShadow",
+          "label": "Display · Drop shadow",
+          "description": "Apply a soft drop shadow to the lines.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "shadowColor",
+          "label": "Display · Shadow color (when drop shadow on)",
+          "description": "Color of the line drop shadow (supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(0,0,0,0.25)"
+        },
+        {
+          "name": "shadowBlur",
+          "label": "Display · Shadow blur (when drop shadow on)",
+          "description": "Blur radius of the drop shadow, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 4
+        },
+        {
+          "name": "hoverHighlight",
+          "label": "Display · Hover highlight",
+          "description": "Emphasize a line/point on mouse-over (thicker line, enlarged marker).",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "hoverColor",
+          "label": "Display · Hover color (when hover highlight on)",
+          "description": "Color a line turns on hover. Blank = automatically brighten the line's own color.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "hoverDimOthers",
+          "label": "Display · Dim others on hover",
+          "description": "Fade the other lines when hovering one, so the hovered line stands out.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "animate",
+          "label": "Display · Animate",
+          "description": "Animate lines drawing in on first render and on data change.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "animationDuration",
+          "label": "Display · Animation duration (ms)",
+          "description": "Duration of the draw-in animation in milliseconds.",
+          "fieldType": "number",
+          "defaultValue": 800
+        },
+        {
+          "name": "animationEasing",
+          "label": "Display · Animation easing",
+          "description": "Easing curve for the draw-in animation.",
+          "fieldType": "choice",
+          "defaultValue": "cubicOut",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Cubic out", "value": "cubicOut" },
+              { "label": "Cubic in-out", "value": "cubicInOut" },
+              { "label": "Quad out", "value": "quadOut" },
+              { "label": "Exp out", "value": "expOut" },
+              { "label": "Back out", "value": "backOut" },
+              { "label": "Bounce out", "value": "bounceOut" },
+              { "label": "Elastic out", "value": "elasticOut" }
+            ]
+          }
+        },
+        {
+          "name": "animationStagger",
+          "label": "Display · Animation stagger (ms)",
+          "description": "Delay between series for a cascade draw-in (0 = all lines animate together).",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "fontFamily",
+          "label": "Display · Base font family",
+          "description": "CSS font-family for chart text that doesn't have its own family set. Blank = inherit from the page.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "showMarkers",
+          "label": "Markers · Show markers",
+          "description": "Draw a marker at each data point.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "markerShape",
+          "label": "Markers · Shape",
+          "description": "Shape of the point markers.",
+          "fieldType": "choice",
+          "defaultValue": "circle",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Circle", "value": "circle" },
+              { "label": "Square", "value": "square" },
+              { "label": "Diamond", "value": "diamond" },
+              { "label": "Triangle", "value": "triangle" }
+            ]
+          }
+        },
+        {
+          "name": "markerSize",
+          "label": "Markers · Size (px)",
+          "description": "Marker size in pixels (diameter for circles, edge box for others).",
+          "fieldType": "number",
+          "defaultValue": 6
+        },
+        {
+          "name": "markerStyle",
+          "label": "Markers · Style",
+          "description": "Filled = solid series-colored markers. Hollow = white center with a colored outline.",
+          "fieldType": "choice",
+          "defaultValue": "filled",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Filled", "value": "filled" },
+              { "label": "Hollow (outline)", "value": "hollow" }
+            ]
+          }
+        },
+        {
+          "name": "areaFill",
+          "label": "Area · Fill under line",
+          "description": "Fill the area beneath each line (turns the chart into an area chart). Required look for Stacked layout.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "areaFillStyle",
+          "label": "Area · Fill style",
+          "description": "Solid = flat series color. Gradient = fades from the line color down to transparent.",
+          "fieldType": "choice",
+          "defaultValue": "gradient",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Solid", "value": "solid" },
+              { "label": "Gradient (fade down)", "value": "gradient" }
+            ]
+          }
+        },
+        {
+          "name": "areaOpacity",
+          "label": "Area · Fill opacity",
+          "description": "Opacity of the area fill from 0 (transparent) to 1 (solid). Ignored for gradient's lower stop.",
+          "fieldType": "number",
+          "defaultValue": 0.25
+        },
+        {
+          "name": "useSeriesColors",
+          "label": "Colors · Use per-series colors",
+          "description": "Use each series' own 'color' field when present. Falls back to the palette otherwise.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "colorScheme",
+          "label": "Colors · Color scheme",
+          "description": "Pick a built-in D3 categorical scheme to color the series, or Custom to use the Color palette below. Per-series colors in the data still win when 'Use per-series colors' is on.",
+          "fieldType": "choice",
+          "defaultValue": "custom",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Custom (use palette)", "value": "custom" },
+              { "label": "Category10", "value": "category10" },
+              { "label": "Tableau10", "value": "tableau10" },
+              { "label": "Set2", "value": "set2" },
+              { "label": "Set3", "value": "set3" },
+              { "label": "Paired", "value": "paired" },
+              { "label": "Dark2", "value": "dark2" },
+              { "label": "Pastel1", "value": "pastel1" },
+              { "label": "Accent", "value": "accent" }
+            ]
+          }
+        },
+        {
+          "name": "colorPalette",
+          "label": "Colors · Color palette",
+          "description": "JSON array of CSS colors used per series when 'Use per-series colors' is off and Color scheme is Custom, e.g. [\"#2E93fA\",\"#66DA26\"].",
+          "fieldType": "json"
+        },
+        {
+          "name": "xAxisLabel",
+          "label": "X-axis · Title",
+          "description": "Caption beneath the x-axis. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "xAxisFormat",
+          "label": "X-axis · Tick format",
+          "description": "For Linear X: a d3-format number specifier (e.g. \".0f\", \",.1f\"). For Time X: a d3-time-format specifier (e.g. \"%b %Y\", \"%m/%d\", \"%H:%M\"). Ignored for a Category axis. Blank = automatic.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "xTickRotation",
+          "label": "X-axis · Tick label rotation",
+          "description": "Rotate x-axis tick labels by this many degrees (e.g. -45 or -90) so long or dense labels don't overlap. 0 = horizontal. The chart auto-reserves space for tilted labels.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "xTickInterval",
+          "label": "X-axis · Tick label interval",
+          "description": "Category axis only: show every Nth category label (1 = all, 2 = every other, ...). Points/lines are unaffected; only labels thin out.",
+          "fieldType": "number",
+          "defaultValue": 1
+        },
+        {
+          "name": "maxXTicks",
+          "label": "X-axis · Max tick labels",
+          "description": "Cap the number of x-axis labels shown; the chart auto-thins to roughly this many when there are more. 0 = no cap.",
+          "fieldType": "number",
+          "defaultValue": 0
+        },
+        {
+          "name": "showXGridlines",
+          "label": "X-axis · Show gridlines",
+          "description": "Draw vertical gridlines along the x-axis, in addition to the y-axis gridlines.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "yAxisLabel",
+          "label": "Y-axis · Title",
+          "description": "Rotated caption beside the y-axis. Leave blank to hide.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "yScaleType",
+          "label": "Y-axis · Scale type",
+          "description": "Linear (default), Logarithmic (for data spanning orders of magnitude; ignores zero/negatives), or Square root.",
+          "fieldType": "choice",
+          "defaultValue": "linear",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Linear", "value": "linear" },
+              { "label": "Logarithmic", "value": "log" },
+              { "label": "Square root", "value": "sqrt" }
+            ]
+          }
+        },
+        {
+          "name": "yMin",
+          "label": "Y-axis · Minimum",
+          "description": "Fixed y-axis minimum. Leave blank for automatic.",
+          "fieldType": "number"
+        },
+        {
+          "name": "yMax",
+          "label": "Y-axis · Maximum",
+          "description": "Fixed y-axis maximum. Leave blank for automatic. Points exceeding it are clamped to the top.",
+          "fieldType": "number"
+        },
+        {
+          "name": "clampOverflowIndicator",
+          "label": "Y-axis · Mark clipped points",
+          "description": "Draw a small marker on points clamped by an explicit Minimum/Maximum, signaling the value extends beyond the axis.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "yTickCount",
+          "label": "Y-axis · Tick count",
+          "description": "Approximate number of ticks/gridlines on the y-axis. Ignored when Explicit tick values is set.",
+          "fieldType": "number",
+          "defaultValue": 5
+        },
+        {
+          "name": "yAxisTickValues",
+          "label": "Y-axis · Explicit tick values",
+          "description": "JSON array of numbers for exact y-axis ticks/gridlines, e.g. [0, 25, 50, 75, 100]. Overrides Tick count. Blank = automatic.",
+          "fieldType": "json"
+        },
+        {
+          "name": "yAxisFormat",
+          "label": "Y-axis · Label format",
+          "description": "D3 number format specifier for the y-axis tick labels only (e.g. \".0f\", \"$,.0f\", \".0%\"). Blank = default.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "showGridlines",
+          "label": "Y-axis · Show gridlines",
+          "description": "Draw horizontal gridlines at each y tick.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "gridColor",
+          "label": "Y-axis · Gridline color",
+          "description": "Color of the gridlines.",
+          "fieldType": "string",
+          "defaultValue": "#e5e7eb"
+        },
+        {
+          "name": "axisColor",
+          "label": "Axes · Line color",
+          "description": "Color of the x and y axis lines and tick marks.",
+          "fieldType": "string",
+          "defaultValue": "#6b7280"
+        },
+        {
+          "name": "axisTextColor",
+          "label": "Axes · Text color",
+          "description": "Text color for the x/y axis tick values and the axis titles.",
+          "fieldType": "string",
+          "defaultValue": "#6b7280"
+        },
+        {
+          "name": "axisFontSize",
+          "label": "Axes · Font size",
+          "description": "Font size (px) for the x/y axis tick values and the axis titles.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "axisFontFamily",
+          "label": "Axes · Font family",
+          "description": "CSS font-family for the x/y axis tick values and axis titles. Blank = use the base font family.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "showLegend",
+          "label": "Legend · Show legend",
+          "description": "Show a legend of series names with color swatches.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "legendPosition",
+          "label": "Legend · Position",
+          "description": "Where to place the legend.",
+          "fieldType": "choice",
+          "defaultValue": "bottom",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Top", "value": "top" },
+              { "label": "Right", "value": "right" },
+              { "label": "Bottom", "value": "bottom" }
+            ]
+          }
+        },
+        {
+          "name": "legendFontSize",
+          "label": "Legend · Font size",
+          "description": "Font size (px) for the legend text.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "legendInteractive",
+          "label": "Legend · Clickable to toggle series",
+          "description": "Let viewers click a legend item to hide/show that series; the chart rescales to the remaining series. Hidden items stay in the legend (dimmed) so they can be toggled back.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "showValueLabels",
+          "label": "Data label · Show data labels",
+          "description": "Draw the numeric value at each data point.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "valueLabelPosition",
+          "label": "Data label · Position",
+          "description": "Where to draw the data labels relative to each point.",
+          "fieldType": "choice",
+          "defaultValue": "above",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Above point", "value": "above" },
+              { "label": "Below point", "value": "below" },
+              { "label": "None", "value": "none" }
+            ]
+          }
+        },
+        {
+          "name": "valueLabelFormat",
+          "label": "Data label · Label format",
+          "description": "D3 number format specifier for the point value labels only (e.g. \".0f\", \",.1f\", \"$,.0f\", \".2%\"). Blank = default.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "labelFontSize",
+          "label": "Data label · Font size",
+          "description": "Font size (px) for the value labels drawn at the points.",
+          "fieldType": "number",
+          "defaultValue": 12
+        },
+        {
+          "name": "referenceLineValue",
+          "label": "Reference line · Value",
+          "description": "Draw a threshold line across the plot at this value. Enter a number, or 'avg' (or 'mean') to auto-draw the average of the data. Blank = no line.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "referenceLineColor",
+          "label": "Reference line · Color",
+          "description": "Color of the reference line and its label.",
+          "fieldType": "string",
+          "defaultValue": "#ef4444"
+        },
+        {
+          "name": "referenceLineLabel",
+          "label": "Reference line · Label",
+          "description": "Optional caption drawn at the end of the reference line.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
+          "name": "showTooltip",
+          "label": "Tooltip · Show tooltip",
+          "description": "Show a hover tooltip.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipMode",
+          "label": "Tooltip · Mode",
+          "description": "Nearest point = tooltip for the single closest point. Shared = hovering anywhere shows every series' value at that x (great for comparing lines).",
+          "fieldType": "choice",
+          "defaultValue": "axis",
+          "typeMetadata": {
+            "variant": "dropdown",
+            "choices": [
+              { "label": "Nearest point", "value": "point" },
+              { "label": "Shared (all series at x)", "value": "axis" }
+            ]
+          }
+        },
+        {
+          "name": "showCrosshair",
+          "label": "Tooltip · Crosshair guide",
+          "description": "Draw a vertical guide line at the hovered x position.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipTemplate",
+          "label": "Tooltip · Template",
+          "description": "Tooltip content for Nearest-point mode (light HTML allowed). Tokens: {label}/{xLabel}, {value}, {formattedValue}, {seriesName}, {seriesIndex}, {categoryIndex}, {percent} (of x total), {swatch} (a colored dot matching the series), {color}, and any custom key on the data point (e.g. {owner}). Interpolated values are HTML-escaped. In Shared mode the template is not used: the tooltip shows a bold x heading followed by one compact row per series (swatch, name, value).",
+          "fieldType": "string",
+          "defaultValue": "<strong>{label}</strong><br/>{swatch}{seriesName}: {formattedValue}"
+        },
+        {
+          "name": "tooltipFollowCursor",
+          "label": "Tooltip · Follow cursor",
+          "description": "Tooltip follows the pointer. Turn off to anchor it near the hovered point/x. Either way it's clamped within the chart bounds.",
+          "fieldType": "boolean",
+          "defaultValue": true
+        },
+        {
+          "name": "tooltipBackground",
+          "label": "Tooltip · Background color",
+          "description": "Tooltip background (CSS color, supports rgba).",
+          "fieldType": "string",
+          "defaultValue": "rgba(17,24,39,0.92)"
+        },
+        {
+          "name": "tooltipTextColor",
+          "label": "Tooltip · Text color",
+          "description": "Tooltip text color.",
+          "fieldType": "string",
+          "defaultValue": "#ffffff"
+        },
+        {
+          "name": "tooltipFontSize",
+          "label": "Tooltip · Font size",
+          "description": "Tooltip font size, in pixels.",
+          "fieldType": "number",
+          "defaultValue": 12
+        }
+      ],
+      "actions": [
+        {
+          "name": "CHART_CLICKED",
+          "label": "Chart clicked",
+          "description": "Fired when the user clicks anywhere on the chart (not on a specific point).",
+          "payload": [
+            { "name": "seriesCount", "label": "Number of series", "description": "How many series are currently rendered." },
+            { "name": "categoryCount", "label": "Number of categories", "description": "How many categories (x positions) are rendered." }
+          ]
+        },
+        {
+          "name": "POINT_CLICKED",
+          "label": "Point clicked",
+          "description": "Fired when the user clicks an individual data point. Use to drill into details for that point.",
+          "payload": [
+            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
+            { "name": "label", "label": "Category label", "description": "The x-axis label of the point." },
+            { "name": "value", "label": "Value", "description": "The numeric value of the point." },
+            { "name": "seriesIndex", "label": "Series index", "description": "Zero-based index of the series." },
+            { "name": "categoryIndex", "label": "Category index", "description": "Zero-based index of the x position." }
+          ]
+        },
+        {
+          "name": "POINT_HOVERED",
+          "label": "Point hovered",
+          "description": "Fired when the user hovers a data point. Useful for syncing external tooltips or details panels.",
+          "payload": [
+            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
+            { "name": "label", "label": "Category label", "description": "The x-axis label of the point." },
+            { "name": "value", "label": "Value", "description": "The numeric value of the point." }
+          ]
+        }
+      ]
+    }
+  },
+  "scopeName": "x_1295779_line_0"
+}
