@@ -1,10 +1,15 @@
-import { createCustomElement, actionTypes } from '@servicenow/ui-core';
-import snabbdom from '@servicenow/ui-renderer-snabbdom';
-import styles from './styles.scss';
-import { drawChart } from './chart';
-import { SAMPLE_SERIES } from './sampleData';
+import { createCustomElement, actionTypes } from "@servicenow/ui-core";
+import snabbdom from "@servicenow/ui-renderer-snabbdom";
+import styles from "./styles.scss";
+import { drawChart } from "./chart";
+import { SAMPLE_SERIES } from "./sampleData";
 
-const { COMPONENT_RENDERED, COMPONENT_DOM_READY, COMPONENT_PROPERTY_CHANGED, COMPONENT_DISCONNECTED } = actionTypes;
+const {
+	COMPONENT_RENDERED,
+	COMPONENT_DOM_READY,
+	COMPONENT_PROPERTY_CHANGED,
+	COMPONENT_DISCONNECTED,
+} = actionTypes;
 
 /**
  * The view only renders a single stable container. D3 owns everything inside it
@@ -17,12 +22,13 @@ const view = () => <div className="lc-root" />;
 /** Resolve the D3 mount node inside the (open) shadow root. */
 const getContainer = (host) =>
 	host && host.shadowRoot
-		? host.shadowRoot.querySelector('.lc-root') || host.shadowRoot.querySelector('div')
+		? host.shadowRoot.querySelector(".lc-root") ||
+			host.shadowRoot.querySelector("div")
 		: null;
 
 /** Coerce a UI Builder value into a CSS length ("50%", "12px"; bare numbers -> px). */
 const cssLen = (v, fallback) => {
-	if (v === undefined || v === null || v === '') return fallback;
+	if (v === undefined || v === null || v === "") return fallback;
 	return /^\d+(\.\d+)?$/.test(String(v)) ? `${v}px` : String(v);
 };
 
@@ -31,20 +37,22 @@ const render = ({ host, properties, dispatch }) => {
 	const container = getContainer(host);
 	if (!container) return;
 	// Configurable outer footprint so the widget need not span the full page width.
-	host.style.display = 'block';
-	host.style.boxSizing = 'border-box';
-	host.style.width = cssLen(properties.componentWidth, '100%');
-	host.style.maxWidth = '100%';
-	host.style.padding = cssLen(properties.componentPadding, '0');
+	host.style.display = "block";
+	host.style.boxSizing = "border-box";
+	host.style.width = cssLen(properties.componentWidth, "100%");
+	host.style.maxWidth = "100%";
+	host.style.padding = cssLen(properties.componentPadding, "0");
 	// optional widget border (Header & border section)
 	const borderW = parseFloat(properties.borderWidth) || 0;
-	host.style.border = properties.borderColor && borderW > 0
-		? `${borderW}px solid ${properties.borderColor}`
-		: 'none';
-	host.style.borderRadius = cssLen(properties.borderRadius, '0');
-	const series = Array.isArray(properties.series) && properties.series.length
-		? properties.series
-		: SAMPLE_SERIES;
+	host.style.border =
+		properties.borderColor && borderW > 0
+			? `${borderW}px solid ${properties.borderColor}`
+			: "none";
+	host.style.borderRadius = cssLen(properties.borderRadius, "0");
+	const series =
+		Array.isArray(properties.series) && properties.series.length
+			? properties.series
+			: SAMPLE_SERIES;
 	const effectiveProps = { ...properties, series };
 	// stash latest inputs so the ResizeObserver can redraw on container resize
 	host._lcLast = { container, props: effectiveProps, dispatch };
@@ -53,99 +61,118 @@ const render = ({ host, properties, dispatch }) => {
 		// Record the width we just drew at so the ResizeObserver can distinguish a real
 		// resize from its own initial/no-op callback — that callback would otherwise
 		// repaint with animation off and snap the draw-in straight to its end state.
-		host._lcWidth = container.getBoundingClientRect().width || container.clientWidth || 0;
+		host._lcWidth =
+			container.getBoundingClientRect().width || container.clientWidth || 0;
 	} catch (e) {
 		// Safety net: surface a render failure instead of failing silently.
 		container.textContent = `Chart error: ${e && e.message ? e.message : String(e)}`;
 		// eslint-disable-next-line no-console
-		if (typeof console !== 'undefined') console.error('[line-chart] render failed', e);
+		if (typeof console !== "undefined")
+			console.error("[line-chart] render failed", e);
 	}
 };
 
-createCustomElement('x-1295779-line-chart-uic', {
+createCustomElement("x-2114311-line-chart-uic", {
 	renderer: { type: snabbdom },
 	view,
 	styles,
 	properties: {
 		series: { default: SAMPLE_SERIES },
-		seriesLayout: { default: 'overlaid' },
-		stackOffset: { default: 'none' },
-		xAxisType: { default: 'category' },
-		yScaleType: { default: 'linear' },
-		colorScheme: { default: 'custom' },
-		xAxisFormat: { default: '' },
+		seriesLayout: { default: "overlaid" },
+		stackOffset: { default: "none" },
+		xAxisType: { default: "category" },
+		yScaleType: { default: "linear" },
+		colorScheme: { default: "custom" },
+		xAxisFormat: { default: "" },
 		xTickRotation: { default: 0 },
 		xTickInterval: { default: 1 },
 		maxXTicks: { default: 0 },
-		componentWidth: { default: '50%' },
-		componentPadding: { default: '12px' },
-		borderColor: { default: '' },
+		xMin: { default: null },
+		xMax: { default: null },
+		componentWidth: { default: "50%" },
+		componentPadding: { default: "12px" },
+		borderColor: { default: "" },
 		borderWidth: { default: 0 },
 		borderRadius: { default: 0 },
-		chartTitle: { default: 'Tickets by Month' },
-		xAxisLabel: { default: '' },
-		yAxisLabel: { default: '' },
+		chartTitle: { default: "Tickets by Month" },
+		xAxisLabel: { default: "" },
+		yAxisLabel: { default: "" },
 		showValueLabels: { default: false },
-		valueLabelFormat: { default: '' },
-		yAxisFormat: { default: '' },
+		valueLabelFormat: { default: "" },
+		yAxisFormat: { default: "" },
 		showTooltip: { default: true },
-		tooltipMode: { default: 'axis' },
+		tooltipMode: { default: "axis" },
 		showCrosshair: { default: true },
-		tooltipTemplate: { default: '<strong>{label}</strong><br/>{swatch}{seriesName}: {formattedValue}' },
+		tooltipTemplate: {
+			default:
+				"<strong>{label}</strong><br/>{swatch}{seriesName}: {formattedValue}",
+		},
 		tooltipFollowCursor: { default: true },
-		tooltipBackground: { default: 'rgba(17,24,39,0.92)' },
-		tooltipTextColor: { default: '#ffffff' },
+		tooltipBackground: { default: "rgba(17,24,39,0.92)" },
+		tooltipTextColor: { default: "#ffffff" },
 		tooltipFontSize: { default: 12 },
-		curveType: { default: 'linear' },
+		dateFormat: { default: "%b %-d, %Y" },
+		curveType: { default: "linear" },
 		lineWidth: { default: 2.5 },
-		lineStyle: { default: 'solid' },
+		lineStyle: { default: "solid" },
 		lineOpacity: { default: 1 },
 		connectNulls: { default: false },
 		showMarkers: { default: true },
-		markerShape: { default: 'circle' },
+		markerShape: { default: "circle" },
 		markerSize: { default: 6 },
-		markerStyle: { default: 'filled' },
+		markerStyle: { default: "filled" },
 		areaFill: { default: false },
-		areaFillStyle: { default: 'gradient' },
+		areaFillStyle: { default: "gradient" },
 		areaOpacity: { default: 0.25 },
-		colorPalette: { default: ['#2E93fA', '#66DA26', '#546E7A', '#E91E63', '#FF9800', '#9C27B0'] },
+		colorPalette: {
+			default: [
+				"#2E93fA",
+				"#66DA26",
+				"#546E7A",
+				"#E91E63",
+				"#FF9800",
+				"#9C27B0",
+			],
+		},
 		useSeriesColors: { default: true },
-		backgroundColor: { default: 'transparent' },
-		axisColor: { default: '#6b7280' },
-		gridColor: { default: '#e5e7eb' },
+		backgroundColor: { default: "transparent" },
+		axisColor: { default: "#6b7280" },
+		gridColor: { default: "#e5e7eb" },
 		yMin: { default: null },
 		yMax: { default: null },
 		showGridlines: { default: true },
 		yTickCount: { default: 5 },
 		showLegend: { default: true },
-		legendPosition: { default: 'bottom' },
+		legendPosition: { default: "bottom" },
 		dropShadow: { default: false },
-		shadowColor: { default: 'rgba(0,0,0,0.25)' },
+		shadowColor: { default: "rgba(0,0,0,0.25)" },
 		shadowBlur: { default: 4 },
 		hoverHighlight: { default: true },
-		hoverColor: { default: '' },
-		fontFamily: { default: '' },
+		hoverColor: { default: "" },
+		fontFamily: { default: "" },
 		titleFontSize: { default: 18 },
-		titleColor: { default: '#374151' },
-		axisTextColor: { default: '#6b7280' },
+		titleColor: { default: "#374151" },
+		axisTextColor: { default: "#6b7280" },
 		axisFontSize: { default: 12 },
-		axisFontFamily: { default: '' },
+		axisFontFamily: { default: "" },
 		legendFontSize: { default: 12 },
 		labelFontSize: { default: 12 },
 		animate: { default: true },
 		animationDuration: { default: 800 },
-		animationEasing: { default: 'cubicOut' },
+		animationEasing: { default: "cubicOut" },
 		animationStagger: { default: 0 },
-		valueLabelPosition: { default: 'above' },
+		valueLabelPosition: { default: "above" },
 		showXGridlines: { default: false },
 		legendInteractive: { default: false },
-		referenceLineValue: { default: '' },
-		referenceLineColor: { default: '#ef4444' },
-		referenceLineLabel: { default: '' },
+		referenceLineValue: { default: "" },
+		referenceLineColor: { default: "#ef4444" },
+		referenceLineLabel: { default: "" },
+		showTrendLine: { default: false },
+		trendLineColor: { default: "" },
 		hoverDimOthers: { default: false },
 		yAxisTickValues: { default: null },
 		clampOverflowIndicator: { default: false },
-		chartHeight: { default: 360 }
+		chartHeight: { default: 360 },
 	},
 	actionHandlers: {
 		// Fires after each (re)render — covers initial paint.
@@ -158,11 +185,14 @@ createCustomElement('x-1295779-line-chart-uic', {
 		[COMPONENT_DOM_READY]: (coeffects) => {
 			const { host } = coeffects;
 			render(coeffects);
-			if (typeof ResizeObserver !== 'undefined' && !host._lcResizeObserver) {
+			if (typeof ResizeObserver !== "undefined" && !host._lcResizeObserver) {
 				const ro = new ResizeObserver(() => {
 					const last = host._lcLast;
 					if (!last || !last.container) return;
-					const w = last.container.getBoundingClientRect().width || last.container.clientWidth || 0;
+					const w =
+						last.container.getBoundingClientRect().width ||
+						last.container.clientWidth ||
+						0;
 					const prevW = host._lcWidth || 0;
 					// Only redraw on a genuine width change. observe() fires an initial
 					// no-op callback; ignoring it (and height-only changes) keeps the
@@ -170,7 +200,11 @@ createCustomElement('x-1295779-line-chart-uic', {
 					if (Math.abs(w - prevW) < 1) return;
 					const wasUnsized = prevW < 1; // first real width after a 0-width initial measure
 					host._lcWidth = w;
-					drawChart(last.container, { ...last.props, animate: wasUnsized ? last.props.animate : false }, last.dispatch);
+					drawChart(
+						last.container,
+						{ ...last.props, animate: wasUnsized ? last.props.animate : false },
+						last.dispatch,
+					);
 				});
 				const target = getContainer(host);
 				if (target) {
@@ -184,6 +218,6 @@ createCustomElement('x-1295779-line-chart-uic', {
 				host._lcResizeObserver.disconnect();
 				host._lcResizeObserver = null;
 			}
-		}
-	}
+		},
+	},
 });

@@ -7,12 +7,12 @@ supports smooth/step curves, point markers, area fill (incl. stacked areas), a c
 numeric/time **or** category x-axis, a shared "crosshair" tooltip, and emits events you can
 hook (click the chart, click/hover a point to drill in).
 
-- **Component tag:** `x-1295779-line-chart-uic`
-- **Scope:** `x_1295779_line_0`
+- **Component tag:** `x-2114311-line-chart-uic`
+- **Scope:** `x_2114311_line_0`
 - **Renderer:** Seismic (`@servicenow/ui-renderer-snabbdom`) + D3 v7
 
 > **Sibling of the D3 Column Chart.** This component shares the column chart's vendor prefix
-> (`x_1295779`) and its **exact** `series` data contract, so the same data resources/Script
+> (`x_2114311`) and its **exact** `series` data contract, so the same data resources/Script
 > Include feed both. See [Data shape](#data-shape-series-property) for the one optional
 > addition (a per-point `x`).
 
@@ -21,7 +21,7 @@ hook (click the chart, click/hover a point to drill in).
 ## Project layout
 
 ```
-src/x-1295779-line-chart-uic/
+src/x-2114311-line-chart-uic/
 ├── index.js        # createCustomElement: properties, view (stable container), lifecycle handlers
 ├── chart.js        # drawChart(container, props, dispatch) — the D3 rendering
 ├── sampleData.js   # SAMPLE_SERIES fallback so it renders on drop
@@ -65,7 +65,7 @@ snc ui-component deploy
 ```
 
 After deploying, open **UI Builder → add component → "D3 Line Chart"** (category
-*Primitives*). Bind `series` to a data resource (or leave it empty to show sample data),
+_Primitives_). Bind `series` to a data resource (or leave it empty to show sample data),
 tune the look-and-feel in the property panel, and wire the events under the component's
 **Events** section.
 
@@ -78,10 +78,22 @@ tune the look-and-feel in the property panel, and wire the events under the comp
 
 ```jsonc
 [
-  { "name": "Submitted", "color": "#2E93fA",
-    "data": [ { "label": "Jan", "value": 44 }, { "label": "Feb", "value": 55 } ] },
-  { "name": "Resolved",  "color": "#66DA26",
-    "data": [ { "label": "Jan", "value": 35 }, { "label": "Feb", "value": 41 } ] }
+  {
+    "name": "Submitted",
+    "color": "#2E93fA",
+    "data": [
+      { "label": "Jan", "value": 44 },
+      { "label": "Feb", "value": 55 },
+    ],
+  },
+  {
+    "name": "Resolved",
+    "color": "#66DA26",
+    "data": [
+      { "label": "Jan", "value": 35 },
+      { "label": "Feb", "value": 41 },
+    ],
+  },
 ]
 ```
 
@@ -96,20 +108,23 @@ The line chart accepts the **exact same** `series` array as the D3 Column Chart,
 that already feeds the column chart feeds this with **zero changes**. The only difference is
 an **optional, additive** field:
 
-| | Column chart | Line chart |
-|---|---|---|
-| Point shape | `{ label, value }` | `{ label, value }` — same |
-| Extra | — | optional `{ ..., "x": <number \| ISO date> }` |
+|             | Column chart       | Line chart                                    |
+| ----------- | ------------------ | --------------------------------------------- |
+| Point shape | `{ label, value }` | `{ label, value }` — same                     |
+| Extra       | —                  | optional `{ ..., "x": <number \| ISO date> }` |
 
 The `x` field is **only read** when you set **Data · X-axis type** to **Linear** or **Time**
 (for true proportional/time spacing). With the default **Category** axis, `x` is ignored and
 the payload is byte-for-byte the column chart's. Example with `x`:
 
 ```jsonc
-{ "name": "Open", "data": [
-  { "label": "Jan 2025", "value": 44, "x": "2025-01-01" },
-  { "label": "Feb 2025", "value": 55, "x": "2025-02-01" }
-] }
+{
+  "name": "Open",
+  "data": [
+    { "label": "Jan 2025", "value": 44, "x": "2025-01-01" },
+    { "label": "Feb 2025", "value": 55, "x": "2025-02-01" },
+  ],
+}
 ```
 
 ---
@@ -117,7 +132,7 @@ the payload is byte-for-byte the column chart's. Example with `x`:
 ## Feeding data from the platform (Data Transform)
 
 You rarely want to hand-write `series`. The recommended pattern turns real table data into
-`series` JSON **on the server** and binds it straight to *Data · Series data*. All transform
+`series` JSON **on the server** and binds it straight to _Data · Series data_. All transform
 logic lives in a reusable **Script Include** (`server/D3ChartData.js`); a **Transform data
 resource** calls it and exposes its output to UI Builder.
 
@@ -136,20 +151,20 @@ Table ──GlideAggregate──▶ D3ChartData (Script Include) ──series JS
 
 Server-side source files live in **`server/`**:
 
-| File | What it is |
-|---|---|
-| `server/D3ChartData.js` | Script Include — `fromAggregate()`, `fromRows()`, `fromIndicator()` |
-| `server/d3-line-chart-data.transform.js` | Table-aggregate data resource script |
-| `server/d3-line-chart-data.properties.json` | Table-aggregate data resource inputs |
-| `server/d3-line-chart-data-pa.transform.js` | Performance Analytics data resource script |
-| `server/d3-line-chart-data-pa.properties.json` | Performance Analytics data resource inputs |
-| `server/sanity-test.background.js` | Verify the table-aggregate transforms |
-| `server/sanity-test-pa.background.js` | Verify the PA transform + dump `pa_scores` fields |
+| File                                           | What it is                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `server/D3ChartData.js`                        | Script Include — `fromAggregate()`, `fromRows()`, `fromIndicator()` |
+| `server/d3-line-chart-data.transform.js`       | Table-aggregate data resource script                                |
+| `server/d3-line-chart-data.properties.json`    | Table-aggregate data resource inputs                                |
+| `server/d3-line-chart-data-pa.transform.js`    | Performance Analytics data resource script                          |
+| `server/d3-line-chart-data-pa.properties.json` | Performance Analytics data resource inputs                          |
+| `server/sanity-test.background.js`             | Verify the table-aggregate transforms                               |
+| `server/sanity-test-pa.background.js`          | Verify the PA transform + dump `pa_scores` fields                   |
 
 ### Setup (one time)
 
-1. **Create the Script Include** (or reuse the column chart's). *System Definition → Script
-   Includes → New*. Name it `D3ChartData`, set **Accessible from = All application scopes**,
+1. **Create the Script Include** (or reuse the column chart's). _System Definition → Script
+   Includes → New_. Name it `D3ChartData`, set **Accessible from = All application scopes**,
    **Client callable = false**, and paste `server/D3ChartData.js`. Save.
 2. **Create the Transform data resource.** In UI Builder: **Add data resource → Transform**
    (creates a `sys_ux_data_broker_transform` record).
@@ -167,7 +182,7 @@ Server-side source files live in **`server/`**:
 
 ### Use it: aggregate a table
 
-- **Bind:** *Data · Series data* → `@data.d3_line_chart_data.output` (use your resource's name).
+- **Bind:** _Data · Series data_ → `@data.d3_line_chart_data.output` (use your resource's name).
 - **Time series example — incidents opened per day:** `table` = `incident`,
   `categoryField` = `opened_at`, `metric` = `count`, `useDisplayValue` = **false**,
   `xAxis` = `time`, `sort` = `label-asc`. Then set the component's **Data · X-axis type** =
@@ -185,7 +200,10 @@ Server-side source files live in **`server/`**:
 ```js
 function transform(input) {
   return new global.D3ChartData().fromRows(input.rows, {
-    categoryField: 'month', seriesField: 'team', valueField: 'count', xAxis: 'linear'
+    categoryField: "month",
+    seriesField: "team",
+    valueField: "count",
+    xAxis: "linear",
   });
 }
 ```
@@ -202,7 +220,7 @@ exactly as in the column chart.
 
 ### Verify
 
-Run `server/sanity-test.background.js` (and `…-pa.background.js`) in *Scripts - Background*
+Run `server/sanity-test.background.js` (and `…-pa.background.js`) in _Scripts - Background_
 (Global scope) to log the `series` JSON — including the emitted `x` — before wiring it in.
 
 > **Note:** these are **platform records** (Script Include / data resource / ACL), not part
@@ -224,143 +242,143 @@ default, and how to use it.
 
 ### Data
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Series data | `series` | built-in sample | Array of series `{ name, color, data: [ { label, value, x? } ] }`. Bind to a data resource or edit inline. Leave empty to render the sample. |
-| Series layout | `seriesLayout` | `Overlaid` | **Overlaid** (independent lines) or **Stacked** (each series stacked on the previous; best with Area fill on). |
-| Stack offset | `stackOffset` | `None` | *Stacked only.* **None** = raw totals; **100% (expand)** = normalized to percent; **Diverging (+/−)** = negatives below the zero line. |
-| X-axis type | `xAxisType` | `Category` | **Category** (labels), **Linear** (numeric `x`), or **Time** (date `x`). Linear/Time give proportional spacing for irregular data. |
+| Property      | `name`         | Default         | Description                                                                                                                                  |
+| ------------- | -------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Series data   | `series`       | built-in sample | Array of series `{ name, color, data: [ { label, value, x? } ] }`. Bind to a data resource or edit inline. Leave empty to render the sample. |
+| Series layout | `seriesLayout` | `Overlaid`      | **Overlaid** (independent lines) or **Stacked** (each series stacked on the previous; best with Area fill on).                               |
+| Stack offset  | `stackOffset`  | `None`          | _Stacked only._ **None** = raw totals; **100% (expand)** = normalized to percent; **Diverging (+/−)** = negatives below the zero line.       |
+| X-axis type   | `xAxisType`    | `Category`      | **Category** (labels), **Linear** (numeric `x`), or **Time** (date `x`). Linear/Time give proportional spacing for irregular data.           |
 
 ### Header & border
 
-| Property | `name` | Default |
-|---|---|---|
-| Title | `chartTitle` | `Tickets by Month` |
-| Title font size | `titleFontSize` | `18` |
-| Title color | `titleColor` | `#374151` |
-| Width | `componentWidth` | `50%` |
-| Padding | `componentPadding` | `12px` |
-| Background color | `backgroundColor` | `transparent` |
-| Border color | `borderColor` | blank |
-| Border width | `borderWidth` | `0` |
-| Border radius | `borderRadius` | `0` |
+| Property         | `name`             | Default            |
+| ---------------- | ------------------ | ------------------ |
+| Title            | `chartTitle`       | `Tickets by Month` |
+| Title font size  | `titleFontSize`    | `18`               |
+| Title color      | `titleColor`       | `#374151`          |
+| Width            | `componentWidth`   | `50%`              |
+| Padding          | `componentPadding` | `12px`             |
+| Background color | `backgroundColor`  | `transparent`      |
+| Border color     | `borderColor`      | blank              |
+| Border width     | `borderWidth`      | `0`                |
+| Border radius    | `borderRadius`     | `0`                |
 
 ### Display
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Chart height (px) | `chartHeight` | `360` | Height of the chart in pixels. |
-| Curve type | `curveType` | `Linear` | **Linear**, **Smooth (Catmull-Rom)**, **Monotone (no overshoot)**, **Basis (spline)**, **Step (center)**, **Step before**, **Step after**. |
-| Line width (px) | `lineWidth` | `2.5` | Stroke width of each line. |
-| Line style | `lineStyle` | `Solid` | **Solid**, **Dashed**, **Dotted**, **Dash-dot**. |
-| Line opacity | `lineOpacity` | `1` | 0 (transparent) → 1 (solid). |
-| Connect gaps | `connectNulls` | `false` | On bridges missing/null points; Off leaves a visible gap. |
-| Drop shadow | `dropShadow` | `false` | Soft drop shadow on the lines. |
-| Shadow color / blur | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on. |
-| Hover highlight | `hoverHighlight` | `true` | Thicken the line + enlarge the marker on hover. |
-| Hover color | `hoverColor` | blank | Color on hover. Blank = auto-brighten the line's color. |
-| Dim others on hover | `hoverDimOthers` | `false` | Fade the other lines while hovering one. |
-| Animate | `animate` | `true` | Draw lines in (left-to-right reveal) on first render and data change. |
-| Animation duration (ms) | `animationDuration` | `800` | |
-| Animation easing | `animationEasing` | `Cubic out` | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out. |
-| Animation stagger (ms) | `animationStagger` | `0` | Delay between series for a cascade. |
-| Base font family | `fontFamily` | blank | Inherit from the page when blank. |
+| Property                | `name`                       | Default                  | Description                                                                                                                                |
+| ----------------------- | ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chart height (px)       | `chartHeight`                | `360`                    | Height of the chart in pixels.                                                                                                             |
+| Curve type              | `curveType`                  | `Linear`                 | **Linear**, **Smooth (Catmull-Rom)**, **Monotone (no overshoot)**, **Basis (spline)**, **Step (center)**, **Step before**, **Step after**. |
+| Line width (px)         | `lineWidth`                  | `2.5`                    | Stroke width of each line.                                                                                                                 |
+| Line style              | `lineStyle`                  | `Solid`                  | **Solid**, **Dashed**, **Dotted**, **Dash-dot**.                                                                                           |
+| Line opacity            | `lineOpacity`                | `1`                      | 0 (transparent) → 1 (solid).                                                                                                               |
+| Connect gaps            | `connectNulls`               | `false`                  | On bridges missing/null points; Off leaves a visible gap.                                                                                  |
+| Drop shadow             | `dropShadow`                 | `false`                  | Soft drop shadow on the lines.                                                                                                             |
+| Shadow color / blur     | `shadowColor` / `shadowBlur` | `rgba(0,0,0,0.25)` / `4` | When drop shadow on.                                                                                                                       |
+| Hover highlight         | `hoverHighlight`             | `true`                   | Thicken the line + enlarge the marker on hover.                                                                                            |
+| Hover color             | `hoverColor`                 | blank                    | Color on hover. Blank = auto-brighten the line's color.                                                                                    |
+| Dim others on hover     | `hoverDimOthers`             | `false`                  | Fade the other lines while hovering one.                                                                                                   |
+| Animate                 | `animate`                    | `true`                   | Draw lines in (left-to-right reveal) on first render and data change.                                                                      |
+| Animation duration (ms) | `animationDuration`          | `800`                    |                                                                                                                                            |
+| Animation easing        | `animationEasing`            | `Cubic out`              | Linear, Cubic out, Cubic in-out, Quad out, Exp out, Back out, Bounce out, Elastic out.                                                     |
+| Animation stagger (ms)  | `animationStagger`           | `0`                      | Delay between series for a cascade.                                                                                                        |
+| Base font family        | `fontFamily`                 | blank                    | Inherit from the page when blank.                                                                                                          |
 
 ### Markers
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show markers | `showMarkers` | `true` | Draw a marker at each point. |
-| Shape | `markerShape` | `Circle` | Circle, Square, Diamond, Triangle. |
-| Size (px) | `markerSize` | `6` | |
-| Style | `markerStyle` | `Filled` | **Filled** or **Hollow** (white center + colored outline). |
+| Property     | `name`        | Default  | Description                                                |
+| ------------ | ------------- | -------- | ---------------------------------------------------------- |
+| Show markers | `showMarkers` | `true`   | Draw a marker at each point.                               |
+| Shape        | `markerShape` | `Circle` | Circle, Square, Diamond, Triangle.                         |
+| Size (px)    | `markerSize`  | `6`      |                                                            |
+| Style        | `markerStyle` | `Filled` | **Filled** or **Hollow** (white center + colored outline). |
 
 ### Area
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Fill under line | `areaFill` | `false` | Turns it into an area chart (always on for Stacked layout). |
-| Fill style | `areaFillStyle` | `Gradient` | **Solid** or **Gradient** (fades down to transparent). |
-| Fill opacity | `areaOpacity` | `0.25` | Opacity for solid fill / gradient top stop. |
+| Property        | `name`          | Default    | Description                                                 |
+| --------------- | --------------- | ---------- | ----------------------------------------------------------- |
+| Fill under line | `areaFill`      | `false`    | Turns it into an area chart (always on for Stacked layout). |
+| Fill style      | `areaFillStyle` | `Gradient` | **Solid** or **Gradient** (fades down to transparent).      |
+| Fill opacity    | `areaOpacity`   | `0.25`     | Opacity for solid fill / gradient top stop.                 |
 
 ### Colors
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Use per-series colors | `useSeriesColors` | `true` | Use each series' own `color` when present. |
-| Color scheme | `colorScheme` | `Custom` | A built-in D3 scheme (Category10, Tableau10, Set2, Set3, Paired, Dark2, Pastel1, Accent) or Custom. |
-| Color palette | `colorPalette` | 6-color set | JSON array used when *Use per-series colors* is off and scheme is Custom. |
+| Property              | `name`            | Default     | Description                                                                                         |
+| --------------------- | ----------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| Use per-series colors | `useSeriesColors` | `true`      | Use each series' own `color` when present.                                                          |
+| Color scheme          | `colorScheme`     | `Custom`    | A built-in D3 scheme (Category10, Tableau10, Set2, Set3, Paired, Dark2, Pastel1, Accent) or Custom. |
+| Color palette         | `colorPalette`    | 6-color set | JSON array used when _Use per-series colors_ is off and scheme is Custom.                           |
 
 ### X-axis
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Title | `xAxisLabel` | blank | |
-| Tick format | `xAxisFormat` | blank | Linear: a d3-format number spec; Time: a d3-time-format spec. Ignored for Category. |
-| Tick label rotation | `xTickRotation` | `0` | Degrees (e.g. -45). |
-| Tick label interval | `xTickInterval` | `1` | *Category only:* show every Nth label. |
-| Max tick labels | `maxXTicks` | `0` | Cap the number of x labels (`0` = no cap). |
-| Show gridlines | `showXGridlines` | `false` | Vertical gridlines. |
+| Property            | `name`           | Default | Description                                                                         |
+| ------------------- | ---------------- | ------- | ----------------------------------------------------------------------------------- |
+| Title               | `xAxisLabel`     | blank   |                                                                                     |
+| Tick format         | `xAxisFormat`    | blank   | Linear: a d3-format number spec; Time: a d3-time-format spec. Ignored for Category. |
+| Tick label rotation | `xTickRotation`  | `0`     | Degrees (e.g. -45).                                                                 |
+| Tick label interval | `xTickInterval`  | `1`     | _Category only:_ show every Nth label.                                              |
+| Max tick labels     | `maxXTicks`      | `0`     | Cap the number of x labels (`0` = no cap).                                          |
+| Show gridlines      | `showXGridlines` | `false` | Vertical gridlines.                                                                 |
 
 ### Y-axis
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Title | `yAxisLabel` | blank | |
-| Scale type | `yScaleType` | `Linear` | Linear, Logarithmic, Square root. |
-| Minimum / Maximum | `yMin` / `yMax` | automatic | Fixed bounds; points beyond are clamped. |
-| Mark clipped points | `clampOverflowIndicator` | `false` | Mark points clamped by explicit bounds. |
-| Tick count | `yTickCount` | `5` | |
-| Explicit tick values | `yAxisTickValues` | blank | JSON array, e.g. `[0,25,50,75,100]`. |
-| Label format | `yAxisFormat` | blank | D3 number format for y tick labels. |
-| Show gridlines | `showGridlines` | `true` | Horizontal gridlines. |
-| Gridline color | `gridColor` | `#e5e7eb` | |
+| Property             | `name`                   | Default   | Description                              |
+| -------------------- | ------------------------ | --------- | ---------------------------------------- |
+| Title                | `yAxisLabel`             | blank     |                                          |
+| Scale type           | `yScaleType`             | `Linear`  | Linear, Logarithmic, Square root.        |
+| Minimum / Maximum    | `yMin` / `yMax`          | automatic | Fixed bounds; points beyond are clamped. |
+| Mark clipped points  | `clampOverflowIndicator` | `false`   | Mark points clamped by explicit bounds.  |
+| Tick count           | `yTickCount`             | `5`       |                                          |
+| Explicit tick values | `yAxisTickValues`        | blank     | JSON array, e.g. `[0,25,50,75,100]`.     |
+| Label format         | `yAxisFormat`            | blank     | D3 number format for y tick labels.      |
+| Show gridlines       | `showGridlines`          | `true`    | Horizontal gridlines.                    |
+| Gridline color       | `gridColor`              | `#e5e7eb` |                                          |
 
 ### Axes / Legend / Data label
 
-| Property | `name` | Default |
-|---|---|---|
-| Axis line color | `axisColor` | `#6b7280` |
-| Axis text color | `axisTextColor` | `#6b7280` |
-| Axis font size / family | `axisFontSize` / `axisFontFamily` | `12` / blank |
-| Show legend | `showLegend` | `true` |
-| Legend position | `legendPosition` | `Bottom` (Top / Right / Bottom) |
-| Legend font size | `legendFontSize` | `12` |
-| Clickable to toggle series | `legendInteractive` | `false` |
-| Show data labels | `showValueLabels` | `false` |
-| Data label position | `valueLabelPosition` | `Above point` (Above / Below / None) |
-| Data label format | `valueLabelFormat` | blank |
-| Data label font size | `labelFontSize` | `12` |
+| Property                   | `name`                            | Default                              |
+| -------------------------- | --------------------------------- | ------------------------------------ |
+| Axis line color            | `axisColor`                       | `#6b7280`                            |
+| Axis text color            | `axisTextColor`                   | `#6b7280`                            |
+| Axis font size / family    | `axisFontSize` / `axisFontFamily` | `12` / blank                         |
+| Show legend                | `showLegend`                      | `true`                               |
+| Legend position            | `legendPosition`                  | `Bottom` (Top / Right / Bottom)      |
+| Legend font size           | `legendFontSize`                  | `12`                                 |
+| Clickable to toggle series | `legendInteractive`               | `false`                              |
+| Show data labels           | `showValueLabels`                 | `false`                              |
+| Data label position        | `valueLabelPosition`              | `Above point` (Above / Below / None) |
+| Data label format          | `valueLabelFormat`                | blank                                |
+| Data label font size       | `labelFontSize`                   | `12`                                 |
 
 ### Reference line
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Value | `referenceLineValue` | blank | A number, or `avg`/`mean` for the data average. |
-| Color | `referenceLineColor` | `#ef4444` | |
-| Label | `referenceLineLabel` | blank | |
+| Property | `name`               | Default   | Description                                     |
+| -------- | -------------------- | --------- | ----------------------------------------------- |
+| Value    | `referenceLineValue` | blank     | A number, or `avg`/`mean` for the data average. |
+| Color    | `referenceLineColor` | `#ef4444` |                                                 |
+| Label    | `referenceLineLabel` | blank     |                                                 |
 
 ### Tooltip
 
-| Property | `name` | Default | Description |
-|---|---|---|---|
-| Show tooltip | `showTooltip` | `true` | |
-| Mode | `tooltipMode` | `Shared` | **Nearest point** (single point) or **Shared (all series at x)**. |
-| Crosshair guide | `showCrosshair` | `true` | Vertical guide line at the hovered x. |
-| Template | `tooltipTemplate` | `<strong>{label}</strong>…` | *Nearest-point mode only.* Tokens: `{label}`/`{xLabel}`, `{value}`, `{formattedValue}`, `{seriesName}`, `{seriesIndex}`, `{categoryIndex}`, `{percent}`, `{swatch}`, `{color}`, plus any custom point key. Shared mode shows a bold x heading + one row per series. |
-| Follow cursor | `tooltipFollowCursor` | `true` | |
-| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` | |
-| Font size | `tooltipFontSize` | `12` | |
+| Property                | `name`                                   | Default                           | Description                                                                                                                                                                                                                                                         |
+| ----------------------- | ---------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Show tooltip            | `showTooltip`                            | `true`                            |                                                                                                                                                                                                                                                                     |
+| Mode                    | `tooltipMode`                            | `Shared`                          | **Nearest point** (single point) or **Shared (all series at x)**.                                                                                                                                                                                                   |
+| Crosshair guide         | `showCrosshair`                          | `true`                            | Vertical guide line at the hovered x.                                                                                                                                                                                                                               |
+| Template                | `tooltipTemplate`                        | `<strong>{label}</strong>…`       | _Nearest-point mode only._ Tokens: `{label}`/`{xLabel}`, `{value}`, `{formattedValue}`, `{seriesName}`, `{seriesIndex}`, `{categoryIndex}`, `{percent}`, `{swatch}`, `{color}`, plus any custom point key. Shared mode shows a bold x heading + one row per series. |
+| Follow cursor           | `tooltipFollowCursor`                    | `true`                            |                                                                                                                                                                                                                                                                     |
+| Background / Text color | `tooltipBackground` / `tooltipTextColor` | `rgba(17,24,39,0.92)` / `#ffffff` |                                                                                                                                                                                                                                                                     |
+| Font size               | `tooltipFontSize`                        | `12`                              |                                                                                                                                                                                                                                                                     |
 
 ---
 
 ## Events (actions)
 
-| Action | When | Payload |
-|---|---|---|
-| `CHART_CLICKED` | Click anywhere on the chart (not a point) | `seriesCount`, `categoryCount` |
-| `POINT_CLICKED` | Click a data point (drill-in) | `seriesName`, `label`, `value`, `seriesIndex`, `categoryIndex` |
-| `POINT_HOVERED` | Hover a data point | `seriesName`, `label`, `value` |
+| Action          | When                                      | Payload                                                        |
+| --------------- | ----------------------------------------- | -------------------------------------------------------------- |
+| `CHART_CLICKED` | Click anywhere on the chart (not a point) | `seriesCount`, `categoryCount`                                 |
+| `POINT_CLICKED` | Click a data point (drill-in)             | `seriesName`, `label`, `value`, `seriesIndex`, `categoryIndex` |
+| `POINT_HOVERED` | Hover a data point                        | `seriesName`, `label`, `value`                                 |
 
 In UI Builder, add an event handler on (for example) `POINT_CLICKED` to navigate, open a
 record, or set a page parameter using the payload of the clicked point. In **Shared** tooltip

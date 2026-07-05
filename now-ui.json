@@ -1,12 +1,9 @@
 {
   "components": {
-    "x-1295779-line-chart-uic": {
+    "x-2114311-line-chart-uic": {
       "innerComponents": [],
       "uiBuilder": {
-        "associatedTypes": [
-          "global.core",
-          "global.landing-page"
-        ],
+        "associatedTypes": ["global.core", "global.landing-page"],
         "label": "D3 Line Chart",
         "tileIcon": "./tile-icon/generic-tile-icon.svg",
         "description": "A configurable, multi-series line chart rendered with D3.js. Smooth/step curves, point markers, area fill, continuous numeric/time or category X-axis. Restyle it entirely from the property panel and hook into click/hover events.",
@@ -400,6 +397,18 @@
           "defaultValue": ""
         },
         {
+          "name": "xMin",
+          "label": "X-axis · Minimum",
+          "description": "Fixed x-axis minimum. Leave blank for automatic.",
+          "fieldType": "number"
+        },
+        {
+          "name": "xMax",
+          "label": "X-axis · Maximum",
+          "description": "Fixed x-axis maximum. Leave blank for automatic.",
+          "fieldType": "number"
+        },
+        {
           "name": "xTickRotation",
           "label": "X-axis · Tick label rotation",
           "description": "Rotate x-axis tick labels by this many degrees (e.g. -45 or -90) so long or dense labels don't overlap. 0 = horizontal. The chart auto-reserves space for tilted labels.",
@@ -624,6 +633,20 @@
           "defaultValue": ""
         },
         {
+          "name": "showTrendLine",
+          "label": "Trend line · Show trend line",
+          "description": "Fit and draw a least-squares linear regression line. With multiple series, one trend line is fitted per series; with a single series it fits that series.",
+          "fieldType": "boolean",
+          "defaultValue": false
+        },
+        {
+          "name": "trendLineColor",
+          "label": "Trend line · Color",
+          "description": "Color of the trend line(s). Blank = each series' own color.",
+          "fieldType": "string",
+          "defaultValue": ""
+        },
+        {
           "name": "showTooltip",
           "label": "Tooltip · Show tooltip",
           "description": "Show a hover tooltip.",
@@ -657,6 +680,13 @@
           "description": "Tooltip content for Nearest-point mode (light HTML allowed). Tokens: {label}/{xLabel}, {value}, {formattedValue}, {seriesName}, {seriesIndex}, {categoryIndex}, {percent} (of x total), {swatch} (a colored dot matching the series), {color}, and any custom key on the data point (e.g. {owner}). Interpolated values are HTML-escaped. In Shared mode the template is not used: the tooltip shows a bold x heading followed by one compact row per series (swatch, name, value).",
           "fieldType": "string",
           "defaultValue": "<strong>{label}</strong><br/>{swatch}{seriesName}: {formattedValue}"
+        },
+        {
+          "name": "dateFormat",
+          "label": "Tooltip · Date format",
+          "description": "d3-time-format spec for the {date} token in tooltips (e.g. %b %-d, %Y).",
+          "fieldType": "string",
+          "defaultValue": "%b %-d, %Y"
         },
         {
           "name": "tooltipFollowCursor",
@@ -693,8 +723,16 @@
           "label": "Chart clicked",
           "description": "Fired when the user clicks anywhere on the chart (not on a specific point).",
           "payload": [
-            { "name": "seriesCount", "label": "Number of series", "description": "How many series are currently rendered." },
-            { "name": "categoryCount", "label": "Number of categories", "description": "How many categories (x positions) are rendered." }
+            {
+              "name": "seriesCount",
+              "label": "Number of series",
+              "description": "How many series are currently rendered."
+            },
+            {
+              "name": "categoryCount",
+              "label": "Number of categories",
+              "description": "How many categories (x positions) are rendered."
+            }
           ]
         },
         {
@@ -702,11 +740,31 @@
           "label": "Point clicked",
           "description": "Fired when the user clicks an individual data point. Use to drill into details for that point.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
-            { "name": "label", "label": "Category label", "description": "The x-axis label of the point." },
-            { "name": "value", "label": "Value", "description": "The numeric value of the point." },
-            { "name": "seriesIndex", "label": "Series index", "description": "Zero-based index of the series." },
-            { "name": "categoryIndex", "label": "Category index", "description": "Zero-based index of the x position." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Name of the series the point belongs to."
+            },
+            {
+              "name": "label",
+              "label": "Category label",
+              "description": "The x-axis label of the point."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "The numeric value of the point."
+            },
+            {
+              "name": "seriesIndex",
+              "label": "Series index",
+              "description": "Zero-based index of the series."
+            },
+            {
+              "name": "categoryIndex",
+              "label": "Category index",
+              "description": "Zero-based index of the x position."
+            }
           ]
         },
         {
@@ -714,13 +772,25 @@
           "label": "Point hovered",
           "description": "Fired when the user hovers a data point. Useful for syncing external tooltips or details panels.",
           "payload": [
-            { "name": "seriesName", "label": "Series name", "description": "Name of the series the point belongs to." },
-            { "name": "label", "label": "Category label", "description": "The x-axis label of the point." },
-            { "name": "value", "label": "Value", "description": "The numeric value of the point." }
+            {
+              "name": "seriesName",
+              "label": "Series name",
+              "description": "Name of the series the point belongs to."
+            },
+            {
+              "name": "label",
+              "label": "Category label",
+              "description": "The x-axis label of the point."
+            },
+            {
+              "name": "value",
+              "label": "Value",
+              "description": "The numeric value of the point."
+            }
           ]
         }
       ]
     }
   },
-  "scopeName": "x_1295779_line_0"
+  "scopeName": "x_2114311_line_0"
 }

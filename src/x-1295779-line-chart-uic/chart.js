@@ -102,6 +102,23 @@ const symbolPath = (shape, cx, cy, r) => {
 	return `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0z`;
 };
 
+/** Least-squares linear regression over [{x,y}] -> { m, b } or null. */
+const linearRegression = (pairs) => {
+	const cleaned = pairs.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+	const n = cleaned.length;
+	if (n < 2) return null;
+	let sx = 0;
+	let sy = 0;
+	let sxy = 0;
+	let sxx = 0;
+	for (let i = 0; i < n; i++) { sx += cleaned[i].x; sy += cleaned[i].y; sxy += cleaned[i].x * cleaned[i].y; sxx += cleaned[i].x * cleaned[i].x; }
+	const denom = n * sxx - sx * sx;
+	if (denom === 0) return null;
+	const m = (n * sxy - sx * sy) / denom;
+	const b = (sy - m * sx) / n;
+	return { m, b };
+};
+
 export function drawChart(container, props, dispatch) {
 	// ----- normalize props (values may arrive as strings from the panel) -----
 	const legendInteractive = props.legendInteractive === true;
@@ -164,6 +181,8 @@ export function drawChart(container, props, dispatch) {
 	const showXGridlines = props.showXGridlines === true;
 	const hoverDimOthers = props.hoverDimOthers === true;
 	const clampOverflowIndicator = props.clampOverflowIndicator === true;
+	const showTrendLine = props.showTrendLine === true;
+	const trendLineColor = props.trendLineColor || '';
 
 	const yAxisTickValues = Array.isArray(props.yAxisTickValues)
 		? props.yAxisTickValues.map((v) => num(v, NaN)).filter((v) => Number.isFinite(v))
@@ -209,6 +228,9 @@ export function drawChart(container, props, dispatch) {
 	const tooltipBackground = props.tooltipBackground || 'rgba(17,24,39,0.92)';
 	const tooltipTextColor = props.tooltipTextColor || '#ffffff';
 	const tooltipFontSize = num(props.tooltipFontSize, 12);
+	const dateFormatSpec = isBlank(props.dateFormat) ? '%b %-d, %Y' : props.dateFormat;
+	let fmtDate;
+	try { fmtDate = timeFormat(dateFormatSpec); } catch (e) { fmtDate = timeFormat('%b %-d, %Y'); }
 	const titleColor = props.titleColor || '#374151';
 	const axisTextColor = props.axisTextColor || '#6b7280';
 	const axisFontSize = num(props.axisFontSize, 12);
@@ -278,6 +300,7 @@ export function drawChart(container, props, dispatch) {
 				: (isBlank(props.xAxisFormat) ? String(k.xv) : fmtNum(k.xv));
 		});
 	}
+	xKeys.forEach((k) => { k.ttLabel = xAxisType === 'time' ? fmtDate(k.xv) : k.label; });
 
 	// per-series lookup: key -> { value, raw }
 	const seriesMaps = series.map((s) => {
@@ -364,9 +387,15 @@ export function drawChart(container, props, dispatch) {
 	if (xAxisType === 'category') {
 		x = scalePoint().domain(xKeys.map((k) => k.xv)).range([0, innerW]).padding(0.5);
 	} else if (xAxisType === 'time') {
-		x = scaleTime().domain([xKeys[0].xv, xKeys[xKeys.length - 1].xv]).range([0, innerW]);
+		const autoLo = xKeys[0].xv;
+		const autoHi = xKeys[xKeys.length - 1].xv;
+		const lo = isBlank(props.xMin) ? autoLo : new Date(num(props.xMin, +autoLo));
+		const hi = isBlank(props.xMax) ? autoHi : new Date(num(props.xMax, +autoHi));
+		x = scaleTime().domain([lo, hi]).range([0, innerW]);
 	} else {
-		x = scaleLinear().domain([xKeys[0].xv, xKeys[xKeys.length - 1].xv]).range([0, innerW]);
+		const lo = isBlank(props.xMin) ? xKeys[0].xv : num(props.xMin, xKeys[0].xv);
+		const hi = isBlank(props.xMax) ? xKeys[xKeys.length - 1].xv : num(props.xMax, xKeys[xKeys.length - 1].xv);
+		x = scaleLinear().domain([lo, hi]).range([0, innerW]);
 	}
 	xKeys.forEach((k) => { k.px = x(k.xv); });
 
@@ -640,6 +669,30 @@ export function drawChart(container, props, dispatch) {
 				.attr('fill', refColor).style('font-size', `${axisFontSize}px`).style('font-family', axisFontFamily)
 				.style('font-weight', '600').text(refLabel);
 		}
+	}
+
+	// ----- trend line(s) (least-squares regression) -----
+	if (showTrendLine) {
+		const tg = plot.append('g').attr('class', 'lc-trend').style('pointer-events', 'none');
+		series.forEach((s, si) => {
+			const pairs = [];
+			pts[si].forEach((p, i) => {
+				if (!p.defined || !Number.isFinite(p.value)) return;
+				const xd = xAxisType === 'time' ? +xKeys[i].xv : (xAxisType === 'linear' ? xKeys[i].xv : i);
+				pairs.push({ x: xd, y: p.value });
+			});
+			const reg = linearRegression(pairs);
+			if (!reg) return;
+			const col = trendLineColor || colorFor(s, s._idx);
+			const xs = pairs.map((p) => p.x);
+			const xMinD = Math.min.apply(null, xs);
+			const xMaxD = Math.max.apply(null, xs);
+			const toPx = (xd) => (xAxisType === 'category' ? xKeys[xd].px : x(xAxisType === 'time' ? new Date(xd) : xd));
+			tg.append('line')
+				.attr('x1', toPx(xMinD)).attr('y1', y(reg.m * xMinD + reg.b))
+				.attr('x2', toPx(xMaxD)).attr('y2', y(reg.m * xMaxD + reg.b))
+				.attr('stroke', col).attr('stroke-width', 2).attr('stroke-dasharray', '5,4').attr('stroke-opacity', 0.9);
+		});
 	}
 
 	// ----- tooltip + interaction -----

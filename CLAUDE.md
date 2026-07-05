@@ -9,14 +9,14 @@ multi-series **line chart** with D3 v7. It is the sibling of an existing **D3 Co
 component (in `../now-experience-cli-components`) and was built to mirror its architecture,
 conventions, and data contract.
 
-- Component tag: `x-1295779-line-chart-uic`  ·  Scope: `x_1295779_line_0`
-- Vendor prefix `x_1295779` is shared with the column chart (same instance/publisher).
+- Component tag: `x-2114311-line-chart-uic` · Scope: `x_2114311_line_0`
+- Vendor prefix `x_2114311` is shared with the column chart (same instance/publisher).
 
 ## Architecture (important conventions)
 
 - **Seismic + D3 split.** The snabbdom `view` renders only a single stable `<div class="lc-root">`.
   D3 owns the SVG imperatively. `drawChart(container, props, dispatch)` in
-  `src/x-1295779-line-chart-uic/chart.js` fully re-renders on every property change. Never mix
+  `src/x-2114311-line-chart-uic/chart.js` fully re-renders on every property change. Never mix
   snabbdom virtual DOM with D3 mutation on the same nodes.
 - **Lifecycle** (`index.js`): redraw on `COMPONENT_RENDERED` and `COMPONENT_PROPERTY_CHANGED`;
   a `ResizeObserver` (wired in `COMPONENT_DOM_READY`) redraws on width changes only, and skips
@@ -33,16 +33,16 @@ conventions, and data contract.
 
 ## Files
 
-- `src/x-1295779-line-chart-uic/index.js` — `createCustomElement`: property defaults + lifecycle.
-- `src/x-1295779-line-chart-uic/chart.js` — the D3 renderer (the bulk of the logic).
-- `src/x-1295779-line-chart-uic/sampleData.js` — `SAMPLE_SERIES` fallback.
-- `src/x-1295779-line-chart-uic/styles.scss` — host/container/tooltip styles.
+- `src/x-2114311-line-chart-uic/index.js` — `createCustomElement`: property defaults + lifecycle.
+- `src/x-2114311-line-chart-uic/chart.js` — the D3 renderer (the bulk of the logic).
+- `src/x-2114311-line-chart-uic/sampleData.js` — `SAMPLE_SERIES` fallback.
+- `src/x-2114311-line-chart-uic/styles.scss` — host/container/tooltip styles.
 - `now-ui.json` — UI Builder manifest: every property (with section-prefixed labels) + the
   `CHART_CLICKED` / `POINT_CLICKED` / `POINT_HOVERED` actions. **Keep this in sync with the
   `properties` block in `index.js` and the prop reads in `chart.js`.**
 - `server/` — platform-side sources (Script Include + Data Transform scripts + properties JSON
-  + sanity-test background scripts). These are NOT shipped by `snc ui-component deploy`; they're
-  created as platform records on the instance. See README "Feeding data from the platform".
+  - sanity-test background scripts). These are NOT shipped by `snc ui-component deploy`; they're
+    created as platform records on the instance. See README "Feeding data from the platform".
 
 ## Data contract
 
@@ -60,6 +60,7 @@ snc ui-component develop --open          # local hot-reload harness (example/ele
 snc ui-component generate-update-set --offline
 snc ui-component deploy                   # push to the connected instance
 ```
+
 Requires the `snc` CLI (`npm i -g @servicenow/cli`) + a configured profile
 (`snc configure profile set`). The CLI needs a real instance connection; it can't run in a
 sandbox without one.
